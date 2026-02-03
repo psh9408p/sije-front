@@ -38,10 +38,10 @@ export const useTableData = ({
     columnFilters,
 }: UseTableDataParams): UseTableDataReturn => {
     // 활성 Payment 목록
-    const activePayments = useMemo(
-        () =>
-            mockData.payments.filter((p) => selectedPaymentIds.includes(p.id)),
-        [mockData.payments, selectedPaymentIds]
+    // NOTE: 간단한 filter 연산 (5-10개)이므로 useMemo 제거
+    // useMemo의 비교 비용이 filter 비용보다 클 수 있음
+    const activePayments = mockData.payments.filter((p) =>
+        selectedPaymentIds.includes(p.id)
     );
 
     // 필터 옵션을 위한 고유 값 가져오기
@@ -60,6 +60,8 @@ export const useTableData = ({
 
     // 데이터 병합, 필터링, 그룹화 및 집계
     // 핵심 데이터 처리 파이프라인: Merge → Filter → Group
+    // NOTE: 복잡한 중첩 루프와 집계 연산이므로 useMemo 유지
+    // 하지만 실제 데이터가 많아지면 (1000개+) 재평가 필요
     const { groupedData, grandTotals } = useMemo(() => {
         // ===== 단계 1: Merge =====
         // Consumption과 PaymentBreakdown을 병합하여 각 주문에 대한 Payment 정보 통합
